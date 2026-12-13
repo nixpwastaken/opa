@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Thumb from '../../components/Thumb.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, author, tags, accent } = post.data;
+const { Content } = await render(post);
+
+const formatted = pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<Layout title={title} description={description}>
+  <a class="back-link" href="/blog">← All posts</a>
+
+  <Thumb title={title} accent={accent} size="lg" />
+
+  <div style="margin-top: 1.75rem;">
+    <h1>{title}</h1>
+    <div class="detail-meta">
+      <span>By {author}</span>
+      <time datetime={pubDate.toISOString()}>{formatted}</time>
+    </div>
+    <div class="card-meta" style="margin-bottom: 1.75rem;">
+      {tags.map((tag) => <span class="tag">{tag}</span>)}
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,38 @@
+---
+import Thumb from './Thumb.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  variant?: 'row' | 'card';
+}
+
+const { post, variant = 'card' } = Astro.props;
+const { title, description, pubDate, accent, tags } = post.data;
+const formatted = pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+{variant === 'row' ? (
+  <a class="post-row" href={`/blog/${post.id}`}>
+    <Thumb title={title} accent={accent} size="sm" />
+    <div>
+      <h3>{title}</h3>
+      <p class="card-desc">{description}</p>
+      <div class="card-meta">
+        <time datetime={pubDate.toISOString()}>{formatted}</time>
+        {tags.slice(0, 2).map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+    </div>
+  </a>
+) : (
+  <a class="card" href={`/blog/${post.id}`}>
+    <Thumb title={title} accent={accent} />
+    <div class="card-body">
+      <h3>{title}</h3>
+      <p class="card-desc">{description}</p>
+      <div class="card-meta">
+        <time datetime={pubDate.toISOString()}>{formatted}</time>
+      </div>
+    </div>
+  </a>
+)}

@@ -1,0 +1,23 @@
+---
+import { shade, textOn, initials } from '../utils/color';
+
+interface Props {
+  title: string;
+  accent: string;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { title, accent, size = 'md' } = Astro.props;
+const dark = shade(accent, -35);
+const text = textOn(accent);
+const sizeClass = size === 'sm' ? 'thumb-sm' : size === 'lg' ? 'thumb-lg' : '';
+---
+
+<div
+  class:list={['thumb', sizeClass]}
+  style={{ background: `linear-gradient(135deg, ${accent}, ${dark})`, color: text }}
+  role="img"
+  aria-label={`Placeholder art for ${title}`}
+>
+  <span>{initials(title)}</span>
+</div>

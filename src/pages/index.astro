@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostCard from '../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const allProjects = (await getCollection('lab', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const latestProjects = allProjects.slice(0, 4);
+const latestPosts = allPosts.slice(0, 4);
+---
+
+<Layout title="opa" description="Lab notes and a running log of small projects, from opa.">
+  <section class="hero">
+    <p class="eyebrow">Hi, I'm opa</p>
+    <h1>I build small, focused tools and write down what breaks along the way.</h1>
+    <p class="lede">
+      The <a href="/lab">lab</a> holds the projects themselves; the <a href="/blog">blog</a> holds
+      the notes on building them. Everything here is a side project — nothing is venture-backed,
+      and nothing needs an account to use.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>From the lab</h2>
+      <a class="section-link" href="/lab">All projects →</a>
+    </div>
+    <div class="grid-4">
+      {latestProjects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+
+  <section style="margin-top: 3.5rem;">
+    <div class="section-head">
+      <h2>Latest from the blog</h2>
+      <a class="section-link" href="/blog">All posts →</a>
+    </div>
+    <div class="grid-4">
+      {latestPosts.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+</Layout>

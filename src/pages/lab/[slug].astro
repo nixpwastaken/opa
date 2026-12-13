@@ -1,0 +1,55 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Thumb from '../../components/Thumb.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('lab', ({ data }) => !data.draft);
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'lab'>;
+}
+
+const { project } = Astro.props;
+const { title, description, pubDate, stack, status, repoUrl, liveUrl, accent } = project.data;
+const { Content } = await render(project);
+
+const formatted = pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const statusLabel: Record<typeof status, string> = {
+  active: 'Active',
+  archived: 'Archived',
+  experiment: 'Experiment',
+};
+---
+
+<Layout title={title} description={description}>
+  <a class="back-link" href="/lab">← All projects</a>
+
+  <Thumb title={title} accent={accent} size="lg" />
+
+  <div style="margin-top: 1.75rem;">
+    <h1>{title}</h1>
+    <div class="detail-meta">
+      <span class="status-pill"><span class="status-dot"></span>{statusLabel[status]}</span>
+      <time datetime={pubDate.toISOString()}>{formatted}</time>
+      <span>{stack.join(' · ')}</span>
+    </div>
+
+    {(repoUrl || liveUrl) && (
+      <div class="button-row">
+        {liveUrl && <a class="btn primary" href={liveUrl} rel="noopener noreferrer" target="_blank">Visit project →</a>}
+        {repoUrl && <a class="btn" href={repoUrl} rel="noopener noreferrer" target="_blank">View source</a>}
+      </div>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,22 @@
+---
+import Thumb from './Thumb.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'lab'>;
+}
+
+const { project } = Astro.props;
+const { title, description, stack, accent } = project.data;
+---
+
+<a class="card" href={`/lab/${project.id}`}>
+  <Thumb title={title} accent={accent} />
+  <div class="card-body">
+    <h3>{title}</h3>
+    <p class="card-desc">{description}</p>
+    <div class="card-meta">
+      {stack.slice(0, 3).map((item) => <span class="tag">{item}</span>)}
+    </div>
+  </div>
+</a>
